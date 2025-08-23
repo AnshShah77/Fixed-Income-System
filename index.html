@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Multi-User Fixed Income - Order Execution System</title>
+    <title>Fixed Income - Order Execution System</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
     <style>
         :root {
@@ -25,45 +25,49 @@
             color: var(--text-color);
             margin: 0;
             padding: 10px;
-            font-size: 14px;
-            overflow-y: auto;
+            font-size: 13px;
+            overflow: hidden; /* Prevent body scrollbars */
         }
         
-        .main-container {
+        .top-bar {
             display: flex;
-            gap: 10px;
-            width: 100%;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 10px;
+            padding: 5px;
+            background-color: var(--panel-bg);
+            border-radius: 8px;
         }
 
-        .user-dashboard {
-            width: 50%;
-            height: calc(100vh - 20px);
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
+        .top-bar label {
+            font-size: 1.2em;
+            margin-right: 15px;
+            font-weight: 600;
         }
-        
-        .user-header {
-            text-align: center;
-            font-size: 1.5em;
-            font-weight: bold;
-            padding: 5px;
+
+        #user-switcher {
+            padding: 8px 12px;
+            font-size: 1.1em;
+            background-color: var(--bg-color);
             color: var(--accent-color);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-weight: bold;
         }
 
         .dashboard-container {
             display: grid;
-            grid-template-columns: 1.5fr 1fr;
-            grid-template-rows: 1.2fr 1fr;
+            grid-template-columns: 1.7fr 1fr;
+            grid-template-rows: 1.3fr 1fr;
             gap: 10px;
-            height: 100%;
+            height: calc(100vh - 75px); /* Adjusted height for top bar */
         }
 
         .panel {
             background-color: var(--panel-bg);
             border-radius: 8px;
             border: 1px solid var(--border-color);
-            padding: 15px;
+            padding: 12px;
             display: flex;
             flex-direction: column;
             overflow: hidden;
@@ -73,8 +77,8 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 15px;
-            padding-bottom: 10px;
+            margin-bottom: 10px;
+            padding-bottom: 8px;
             border-bottom: 1px solid var(--border-color);
         }
 
@@ -87,71 +91,52 @@
             flex-grow: 1;
             overflow-y: auto;
         }
+        
+        /* Custom slim scrollbar */
+        .panel-content::-webkit-scrollbar { width: 5px; }
+        .panel-content::-webkit-scrollbar-track { background: var(--panel-bg); }
+        .panel-content::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 3px; }
+        .panel-content::-webkit-scrollbar-thumb:hover { background: var(--accent-color); }
 
         .market-table {
             width: 100%;
             border-collapse: collapse;
-            font-size: 13px;
         }
         .market-table th, .market-table td {
-            padding: 8px 6px;
+            padding: 7px 5px;
             text-align: left;
             border-bottom: 1px solid var(--border-color);
+            white-space: nowrap;
         }
         .market-table th {
             color: var(--text-muted);
             font-weight: normal;
-            position: sticky;
-            top: 0;
+            position: sticky; top: 0;
             background: var(--panel-bg);
         }
-        .market-table tbody tr {
-            cursor: pointer;
-            transition: background-color 0.2s ease;
-        }
-        .market-table tbody tr:hover {
-            background-color: rgba(74, 144, 226, 0.1);
-        }
-        .market-table tbody tr.selected {
-            background-color: rgba(74, 144, 226, 0.2);
-            font-weight: bold;
-        }
+        .market-table tbody tr { cursor: pointer; transition: background-color 0.2s ease; }
+        .market-table tbody tr:hover { background-color: rgba(74, 144, 226, 0.1); }
+        .market-table tbody tr.selected { background-color: rgba(74, 144, 226, 0.2); font-weight: bold; }
         .bid { color: var(--green); }
         .ask { color: var(--red); }
-        .flash-up { animation: flash-green 1s; }
-        .flash-down { animation: flash-red 1s; }
-        @keyframes flash-green { 0% { background-color: rgba(46, 204, 113, 0.5); } 100% { background-color: transparent; } }
-        @keyframes flash-red { 0% { background-color: rgba(231, 76, 60, 0.5); } 100% { background-color: transparent; } }
         
-        .tooltip { position: relative; display: inline-block; }
-        .tooltip .tooltiptext {
-            visibility: hidden; width: 250px; background-color: #333c57; color: #fff; text-align: left;
-            border-radius: 6px; padding: 10px; position: absolute; z-index: 1; bottom: 125%;
-            left: 50%; margin-left: -125px; opacity: 0; transition: opacity 0.3s;
-            font-size: 12px; white-space: pre-wrap;
-        }
-        .tooltip:hover .tooltiptext { visibility: visible; opacity: 1; }
-
-        .form-group { margin-bottom: 10px; }
+        .form-group { margin-bottom: 8px; }
         .form-group label { display: block; color: var(--text-muted); margin-bottom: 4px; font-size: 12px; }
         .form-group input, .form-group select {
-            width: calc(100% - 20px); padding: 8px; background-color: var(--bg-color);
+            width: calc(100% - 18px); padding: 8px; background-color: var(--bg-color);
             border: 1px solid var(--border-color); border-radius: 4px; color: var(--text-color);
         }
         .btn-group { display: flex; gap: 10px; }
-        .btn { flex-grow: 1; padding: 12px; border: none; border-radius: 4px; font-size: 1em; font-weight: bold; cursor: pointer; transition: opacity 0.2s ease; }
+        .btn { flex-grow: 1; padding: 10px; border: none; border-radius: 4px; font-size: 1em; font-weight: bold; cursor: pointer; transition: opacity 0.2s ease; }
         .btn:hover { opacity: 0.9; }
         .btn-buy { background-color: var(--green); color: white; }
         .btn-sell { background-color: var(--red); color: white; }
         .ticker-display {
             background-color: var(--bg-color); padding: 10px; border-radius: 4px; text-align: center;
-            font-size: 1.3em; font-weight: bold; margin-bottom: 12px; border: 1px solid var(--border-color); color: var(--yellow);
+            font-size: 1.2em; font-weight: bold; margin-bottom: 10px; border: 1px solid var(--border-color); color: var(--yellow);
         }
-        .conditional-order { border: 1px dashed var(--border-color); padding: 10px; border-radius: 4px; margin-top: 10px; }
-        .conditional-order .form-group { display: flex; align-items: center; gap: 10px; margin-bottom: 0; }
-        .conditional-order select, .conditional-order input { flex: 1; width: auto; }
         
-        .trade-tabs { display: flex; border-bottom: 1px solid var(--border-color); margin-bottom: 10px; }
+        .trade-tabs { display: flex; border-bottom: 1px solid var(--border-color); margin-bottom: 8px; }
         .tab-btn { padding: 8px 12px; cursor: pointer; border: none; background-color: transparent; color: var(--text-muted); font-size: 0.9em; }
         .tab-btn.active { color: var(--accent-color); border-bottom: 2px solid var(--accent-color); font-weight: bold; }
         .trade-content { display: none; }
@@ -159,9 +144,10 @@
         .action-btn { background: none; border: 1px solid var(--border-color); color: var(--text-muted); border-radius: 4px; padding: 4px 8px; cursor: pointer; }
         .action-btn.cancel:hover { background-color: var(--red); color: white; }
         
-        .summary-card { background-color: var(--bg-color); padding: 12px; border-radius: 6px; margin-bottom: 12px; text-align: center; }
+        .summary-card { background-color: var(--bg-color); padding: 10px; border-radius: 6px; margin-bottom: 10px; text-align: center; }
         .summary-card label { color: var(--text-muted); font-size: 0.9em; display: block; }
-        .summary-card .value { font-size: 1.8em; font-weight: bold; margin-top: 5px; }
+        .summary-card .value { font-size: 1.6em; font-weight: bold; margin-top: 4px; }
+
         .fifo-lifo-toggle { display: flex; align-items: center; gap: 10px; color: var(--text-muted); font-size: 12px; }
         .switch { position: relative; display: inline-block; width: 40px; height: 20px; }
         .switch input { opacity: 0; width: 0; height: 0; }
@@ -173,142 +159,161 @@
 </head>
 <body>
 
-<div class="main-container">
-    <!-- USER 1 DASHBOARD -->
-    <div class="user-dashboard">
-        <div class="user-header">USER 1</div>
-        <div class="dashboard-container" id="dashboard-user1">
-            <div class="panel">
-                <div class="panel-header"><h2 class="panel-title"><i class="fa-solid fa-chart-line"></i> Market Watch</h2></div>
-                <div class="panel-content"><table class="market-table"><thead><tr><th>Ticker</th><th>Bid YTM</th><th>Ask YTM</th><th>Curr. Yield</th><th>Face Val</th><th>Days</th><th>Info</th></tr></thead><tbody id="market-watch-body-user1"></tbody></table></div>
-            </div>
-            <div class="panel">
-                <div class="panel-header"><h2 class="panel-title"><i class="fa-solid fa-bolt"></i> Order Execution</h2></div>
-                <div class="panel-content">
-                    <div class="ticker-display" id="ticker-display-user1">Select Instrument</div>
-                    <form id="order-form-user1">
-                        <div class="form-group btn-group"><button type="button" class="btn btn-buy" onclick="setOrderType('user1', 'BUY')">BUY</button><button type="button" class="btn btn-sell" onclick="setOrderType('user1', 'SELL')">SELL</button><input type="hidden" id="order-type-user1" value="BUY"></div>
-                        <div class="form-group"><label>Quantity</label><input type="number" id="quantity-user1" placeholder="e.g., 100000"></div>
-                        <div class="form-group"><label>Stop Loss (Trigger Yield %)</label><input type="text" id="stop-loss-user1" placeholder="e.g., 5.50"></div>
-                        <div class="conditional-order"><label>Conditional Order</label><div class="form-group"><select id="condition-param-user1"><option value="ytm">YTM</option><option value="price">Price</option></select><select id="condition-operator-user1"><option value=">=">≥</option><option value="<=">≤</option></select><input type="text" id="condition-value-user1" placeholder="Value"></div></div>
-                        <button type="submit" class="btn" style="background-color: var(--accent-color); color:white; width:100%; margin-top:10px;">Execute</button>
-                    </form>
-                </div>
-            </div>
-            <div class="panel">
-                <div class="panel-header"><h2 class="panel-title"><i class="fa-solid fa-tasks"></i> Trade Management</h2></div>
-                <div class="trade-tabs"><button class="tab-btn active" onclick="showTab('user1', 'open-orders')">Open</button><button class="tab-btn" onclick="showTab('user1', 'executions')">Executed</button></div>
-                <div class="panel-content">
-                    <div id="open-orders-user1" class="trade-content active"><table class="market-table"><thead><tr><th>Ticker</th><th>Side</th><th>Qty</th><th>Action</th></tr></thead><tbody id="open-orders-body-user1"></tbody></table></div>
-                    <div id="executions-user1" class="trade-content"><table class="market-table"><thead><tr><th>Ticker</th><th>Side</th><th>Qty</th><th>Yield</th><th>Time</th></tr></thead><tbody id="executions-body-user1"></tbody></table></div>
-                </div>
-            </div>
-            <div class="panel">
-                <div class="panel-header"><h2 class="panel-title"><i class="fa-solid fa-briefcase"></i> Net Position</h2><div class="fifo-lifo-toggle"><span>FIFO</span><label class="switch"><input type="checkbox" onchange="handleToggle('user1', this.checked)"><span class="slider"></span></label><span>LIFO</span></div></div>
-                <div class="summary-card"><label>Overall P/L</label><div id="overall-pl-user1" class="value bid">$0.00</div></div>
-                <div class="panel-content"><table class="market-table"><thead><tr><th>Ticker</th><th>Net Qty</th><th>WAP</th><th>MTM P/L</th></tr></thead><tbody id="net-position-body-user1"></tbody></table></div>
-            </div>
+<div class="top-bar">
+    <label for="user-switcher">Active Trader:</label>
+    <select id="user-switcher" onchange="switchUser(this.value)">
+        <option value="user1">User 1</option>
+        <option value="user2">User 2</option>
+    </select>
+</div>
+
+<div class="dashboard-container" id="dashboard">
+    <div class="panel">
+        <div class="panel-header"><h2 class="panel-title"><i class="fa-solid fa-chart-line"></i> Market Watch</h2></div>
+        <div class="panel-content">
+            <table class="market-table">
+                <thead>
+                    <tr>
+                        <th>Ticker</th>
+                        <th>Bid</th>
+                        <th>Ask</th>
+                        <th>YTM %</th>
+                        <th>Curr. Yield %</th>
+                        <th>Days</th>
+                        <th>Mod. Dur.</th>
+                        <th>Characteristics</th>
+                    </tr>
+                </thead>
+                <tbody id="market-watch-body"></tbody>
+            </table>
         </div>
     </div>
-
-    <!-- USER 2 DASHBOARD -->
-    <div class="user-dashboard">
-        <div class="user-header">USER 2</div>
-        <div class="dashboard-container" id="dashboard-user2">
-            <div class="panel">
-                <div class="panel-header"><h2 class="panel-title"><i class="fa-solid fa-chart-line"></i> Market Watch</h2></div>
-                <div class="panel-content"><table class="market-table"><thead><tr><th>Ticker</th><th>Bid YTM</th><th>Ask YTM</th><th>Curr. Yield</th><th>Face Val</th><th>Days</th><th>Info</th></tr></thead><tbody id="market-watch-body-user2"></tbody></table></div>
-            </div>
-            <div class="panel">
-                <div class="panel-header"><h2 class="panel-title"><i class="fa-solid fa-bolt"></i> Order Execution</h2></div>
-                <div class="panel-content">
-                    <div class="ticker-display" id="ticker-display-user2">Select Instrument</div>
-                    <form id="order-form-user2">
-                        <div class="form-group btn-group"><button type="button" class="btn btn-buy" onclick="setOrderType('user2', 'BUY')">BUY</button><button type="button" class="btn btn-sell" onclick="setOrderType('user2', 'SELL')">SELL</button><input type="hidden" id="order-type-user2" value="BUY"></div>
-                        <div class="form-group"><label>Quantity</label><input type="number" id="quantity-user2" placeholder="e.g., 100000"></div>
-                        <div class="form-group"><label>Stop Loss (Trigger Yield %)</label><input type="text" id="stop-loss-user2" placeholder="e.g., 5.50"></div>
-                        <div class="conditional-order"><label>Conditional Order</label><div class="form-group"><select id="condition-param-user2"><option value="ytm">YTM</option><option value="price">Price</option></select><select id="condition-operator-user2"><option value=">=">≥</option><option value="<=">≤</option></select><input type="text" id="condition-value-user2" placeholder="Value"></div></div>
-                        <button type="submit" class="btn" style="background-color: var(--accent-color); color:white; width:100%; margin-top:10px;">Execute</button>
-                    </form>
+    <div class="panel">
+        <div class="panel-header"><h2 class="panel-title"><i class="fa-solid fa-bolt"></i> Order Execution</h2></div>
+        <div class="panel-content" id="order-execution-content">
+            <div class="ticker-display" id="ticker-display">Select Instrument</div>
+            <form id="order-form">
+                <div class="form-group btn-group">
+                    <button type="button" class="btn btn-buy" onclick="setOrderSide('BUY')">BUY</button>
+                    <button type="button" class="btn btn-sell" onclick="setOrderSide('SELL')">SELL</button>
+                    <input type="hidden" id="order-side" value="BUY">
                 </div>
-            </div>
-            <div class="panel">
-                <div class="panel-header"><h2 class="panel-title"><i class="fa-solid fa-tasks"></i> Trade Management</h2></div>
-                <div class="trade-tabs"><button class="tab-btn active" onclick="showTab('user2', 'open-orders')">Open</button><button class="tab-btn" onclick="showTab('user2', 'executions')">Executed</button></div>
-                <div class="panel-content">
-                    <div id="open-orders-user2" class="trade-content active"><table class="market-table"><thead><tr><th>Ticker</th><th>Side</th><th>Qty</th><th>Action</th></tr></thead><tbody id="open-orders-body-user2"></tbody></table></div>
-                    <div id="executions-user2" class="trade-content"><table class="market-table"><thead><tr><th>Ticker</th><th>Side</th><th>Qty</th><th>Yield</th><th>Time</th></tr></thead><tbody id="executions-body-user2"></tbody></table></div>
+                <div class="form-group">
+                    <label for="order-value">Limit Price (Optional)</label>
+                    <input type="text" id="order-value" placeholder="e.g., 99.850">
                 </div>
-            </div>
-            <div class="panel">
-                <div class="panel-header"><h2 class="panel-title"><i class="fa-solid fa-briefcase"></i> Net Position</h2><div class="fifo-lifo-toggle"><span>FIFO</span><label class="switch"><input type="checkbox" onchange="handleToggle('user2', this.checked)"><span class="slider"></span></label><span>LIFO</span></div></div>
-                <div class="summary-card"><label>Overall P/L</label><div id="overall-pl-user2" class="value bid">$0.00</div></div>
-                <div class="panel-content"><table class="market-table"><thead><tr><th>Ticker</th><th>Net Qty</th><th>WAP</th><th>MTM P/L</th></tr></thead><tbody id="net-position-body-user2"></tbody></table></div>
+                <div class="form-group">
+                    <label for="quantity">Quantity</label>
+                    <input type="number" id="quantity" placeholder="e.g., 100000">
+                </div>
+                <button type="submit" class="btn" style="background-color: var(--accent-color); color:white; width:100%; margin-top: 16px;">Place Order</button>
+            </form>
+        </div>
+    </div>
+    <div class="panel">
+        <div class="panel-header"><h2 class="panel-title"><i class="fa-solid fa-tasks"></i> Trade Management</h2></div>
+        <div class="trade-tabs">
+            <button class="tab-btn active" onclick="showTab('open-orders')">Open Orders</button>
+            <button class="tab-btn" onclick="showTab('executions')">Executions</button>
+        </div>
+        <div class="panel-content">
+            <div id="open-orders" class="trade-content active"><table class="market-table"><thead><tr><th>Ticker</th><th>Side</th><th>Qty</th><th>Action</th></tr></thead><tbody id="open-orders-body"></tbody></table></div>
+            <div id="executions" class="trade-content"><table class="market-table"><thead><tr><th>Ticker</th><th>Side</th><th>Qty</th><th>Price</th><th>Yield</th><th>Time</th></tr></thead><tbody id="executions-body"></tbody></table></div>
+        </div>
+    </div>
+    <div class="panel">
+        <div class="panel-header">
+            <h2 class="panel-title"><i class="fa-solid fa-briefcase"></i> Net Position</h2>
+            <div class="fifo-lifo-toggle">
+                <span>FIFO</span>
+                <label class="switch">
+                    <input type="checkbox" id="accounting-method-toggle" onchange="handleToggle(this.checked)">
+                    <span class="slider"></span>
+                </label>
+                <span>LIFO</span>
             </div>
         </div>
+        <div class="summary-card"><label>Overall P/L</label><div id="overall-pl" class="value bid">$0.00</div></div>
+        <div class="panel-content"><table class="market-table"><thead><tr><th>Ticker</th><th>Net Qty</th><th>WAP</th><th>MTM P/L</th></tr></thead><tbody id="net-position-body"></tbody></table></div>
     </div>
 </div>
 
 <script>
-    // --- GLOBAL & MOCK DATA ---
+    // --- GLOBAL STATE & MOCK DATA ---
+    let activeUserId = 'user1';
+
     const mockBondData = [
-        { ticker: 'US10Y-T', bidYTM: 4.25, askYTM: 4.23, currentYield: 4.10, faceValue: 1000, daysToMat: 3650, modDuration: 8.9, chars: "Issuer: US Treasury\nCoupon: 4.00%\nType: Government Bond", dates: "Maturity: 2035-08-15\nNext Coupon: 2026-02-15" },
-        { ticker: 'DE10Y-BUND', bidYTM: 2.65, askYTM: 2.64, currentYield: 2.55, faceValue: 1000, daysToMat: 3500, modDuration: 9.1, chars: "Issuer: German Govt.\nCoupon: 2.50%\nType: Government Bond", dates: "Maturity: 2035-03-04\nNext Coupon: 2026-03-04" },
-        { ticker: 'JPM-CORP-A', bidYTM: 5.80, askYTM: 5.75, currentYield: 5.50, faceValue: 100, daysToMat: 1825, modDuration: 4.5, chars: "Issuer: JPMorgan Chase\nCoupon: 5.50%\nType: Corp Sr. Unsecured", dates: "Maturity: 2030-06-01\nNext Coupon: 2025-12-01" },
-        { ticker: 'AAPL-2045', bidYTM: 5.15, askYTM: 5.12, currentYield: 4.90, faceValue: 100, daysToMat: 7300, modDuration: 15.2, chars: "Issuer: Apple Inc.\nCoupon: 5.00%\nType: Corporate Bond", dates: "Maturity: 2045-05-15\nNext Coupon: 2025-11-15" },
+        { ticker: 'US10Y-T', bidPrice: 99.85, askPrice: 99.90, bidYTM: 4.25, askYTM: 4.23, currentYield: 4.10, modDuration: 8.9, chars: "US Treasury, 4.00% Coupon" },
+        { ticker: 'DE10Y-BUND', bidPrice: 101.10, askPrice: 101.15, bidYTM: 2.65, askYTM: 2.64, currentYield: 2.55, modDuration: 9.1, chars: "German Govt, 2.50% Coupon" },
+        { ticker: 'JPM-CORP-A', bidPrice: 98.50, askPrice: 98.60, bidYTM: 5.80, askYTM: 5.75, currentYield: 5.50, modDuration: 4.5, chars: "JPMorgan Chase, 5.50% Coupon" },
+        { ticker: 'AAPL-2045', bidPrice: 102.00, askPrice: 102.25, bidYTM: 5.15, askYTM: 5.12, currentYield: 4.90, modDuration: 15.2, chars: "Apple Inc, 5.00% Coupon" },
     ];
 
-    let user1Data = { openOrders: [], executions: [], selectedTicker: null };
-    let user2Data = { openOrders: [], executions: [], selectedTicker: null };
+    let user1Data = { openOrders: [], executions: [], selectedTicker: null, accountingMethod: 'FIFO' };
+    let user2Data = { openOrders: [], executions: [], selectedTicker: null, accountingMethod: 'FIFO' };
     const users = { 'user1': { data: user1Data, opponent: 'user2' }, 'user2': { data: user2Data, opponent: 'user1' } };
 
-    // --- RENDERING FUNCTIONS ---
+    // --- CORE UI & STATE FUNCTIONS ---
+    function switchUser(userId) {
+        activeUserId = userId;
+        document.getElementById('accounting-method-toggle').checked = users[activeUserId].data.accountingMethod === 'LIFO';
+        renderAll();
+    }
+
     function renderAll() {
-        ['user1', 'user2'].forEach(user => {
-            renderMarketWatch(user);
-            renderTradeManagement(user);
-            renderNetPositions(user);
+        renderMarketWatch();
+        renderTradeManagement();
+        renderNetPositions();
+        setOrderSide(document.getElementById('order-side').value);
+        
+        const activeUserData = users[activeUserId].data;
+        document.getElementById('ticker-display').textContent = activeUserData.selectedTicker || 'Select Instrument';
+        const rows = document.querySelectorAll('#market-watch-body tr');
+        rows.forEach(row => {
+            row.classList.toggle('selected', row.dataset.ticker === activeUserData.selectedTicker);
         });
     }
 
-    function renderMarketWatch(userId) {
-        const tbody = document.getElementById(`market-watch-body-${userId}`);
+    // --- RENDERING FUNCTIONS ---
+    function renderMarketWatch() {
+        const tbody = document.getElementById('market-watch-body');
         tbody.innerHTML = '';
-        const selectedTicker = users[userId].data.selectedTicker;
         mockBondData.forEach(bond => {
             const row = document.createElement('tr');
             row.dataset.ticker = bond.ticker;
-            row.className = selectedTicker === bond.ticker ? 'selected' : '';
+            const midYTM = (bond.bidYTM + bond.askYTM) / 2;
             row.innerHTML = `
                 <td>${bond.ticker}</td>
-                <td class="bid">${bond.bidYTM.toFixed(3)}%</td>
-                <td class="ask">${bond.askYTM.toFixed(3)}%</td>
+                <td class="bid">${bond.bidPrice.toFixed(3)}</td>
+                <td class="ask">${bond.askPrice.toFixed(3)}</td>
+                <td>${midYTM.toFixed(3)}%</td>
                 <td>${bond.currentYield.toFixed(2)}%</td>
-                <td>${bond.faceValue.toLocaleString()}</td>
-                <td>${bond.daysToMat}</td>
-                <td><div class="tooltip"><i class="fa-solid fa-circle-info"></i><span class="tooltiptext"><b>Characteristics:</b>\n${bond.chars}\n\n<b>Important Dates:</b>\n${bond.dates}</span></div></td>`;
-            row.addEventListener('click', () => selectInstrument(userId, bond.ticker));
+                <td>${bond.daysToMat || 'N/A'}</td>
+                <td>${bond.modDuration}</td>
+                <td>${bond.chars}</td>`;
+            row.addEventListener('click', () => selectInstrument(bond.ticker));
             tbody.appendChild(row);
         });
     }
 
-    function renderTradeManagement(userId) {
-        const { openOrders, executions } = users[userId].data;
-        const openOrdersBody = document.getElementById(`open-orders-body-${userId}`);
+    function renderTradeManagement() {
+        const { openOrders, executions } = users[activeUserId].data;
+        const openOrdersBody = document.getElementById('open-orders-body');
         openOrdersBody.innerHTML = '';
         openOrders.forEach(order => {
-            openOrdersBody.innerHTML += `<tr><td>${order.ticker}</td><td class="${order.side.toLowerCase()}">${order.side}</td><td>${order.quantity.toLocaleString()}</td><td><button class="action-btn cancel" onclick="cancelOrder('${userId}', ${order.id})">Cancel</button></td></tr>`;
+            openOrdersBody.innerHTML += `<tr><td>${order.ticker}</td><td class="${order.side.toLowerCase()}">${order.side}</td><td>${order.quantity.toLocaleString()}</td><td><button class="action-btn cancel" onclick="cancelOrder(${order.id})">Cancel</button></td></tr>`;
         });
-        const executionsBody = document.getElementById(`executions-body-${userId}`);
+        const executionsBody = document.getElementById('executions-body');
         executionsBody.innerHTML = '';
         executions.forEach(ex => {
-            executionsBody.innerHTML += `<tr><td>${ex.ticker}</td><td class="${ex.side.toLowerCase()}">${ex.side}</td><td>${ex.quantity.toLocaleString()}</td><td>${ex.execYield.toFixed(3)}%</td><td>${ex.timestamp}</td></tr>`;
+            executionsBody.innerHTML += `<tr><td>${ex.ticker}</td><td class="${ex.side.toLowerCase()}">${ex.side}</td><td>${ex.quantity.toLocaleString()}</td><td>${ex.execPrice.toFixed(3)}</td><td>${ex.execYield.toFixed(3)}%</td><td>${ex.timestamp}</td></tr>`;
         });
     }
 
-    function renderNetPositions(userId) {
-        const netPositions = calculateNetPositions(users[userId].data.executions);
-        const netPositionBody = document.getElementById(`net-position-body-${userId}`);
+    function renderNetPositions() {
+        const { executions, accountingMethod } = users[activeUserId].data;
+        const netPositions = calculateNetPositions(executions, accountingMethod);
+        const netPositionBody = document.getElementById('net-position-body');
         netPositionBody.innerHTML = '';
         let totalPL = 0;
         netPositions.forEach(pos => {
@@ -316,85 +321,108 @@
             totalPL += pos.mtmPL;
             netPositionBody.innerHTML += `<tr><td>${pos.ticker}</td><td>${pos.netQty.toLocaleString()}</td><td>${pos.wap.toFixed(3)}%</td><td class="${plClass}">${pos.mtmPL.toLocaleString('en-US', { style: 'currency', currency: 'USD' })}</td></tr>`;
         });
-        const overallPLDiv = document.getElementById(`overall-pl-${userId}`);
+        const overallPLDiv = document.getElementById('overall-pl');
         overallPLDiv.textContent = totalPL.toLocaleString('en-US', { style: 'currency', currency: 'USD' });
         overallPLDiv.className = `value ${totalPL >= 0 ? 'bid' : 'ask'}`;
     }
     
-    // --- CORE LOGIC ---
-    function calculateNetPositions(userExecutions) {
-        const positions = {};
+    // --- LOGIC FUNCTIONS ---
+    function calculateNetPositions(userExecutions, method) {
+        const positionsByTicker = {};
         userExecutions.forEach(ex => {
-            if (!positions[ex.ticker]) {
-                positions[ex.ticker] = { ticker: ex.ticker, netQty: 0, totalCost: 0 };
+            if (!positionsByTicker[ex.ticker]) {
+                positionsByTicker[ex.ticker] = [];
             }
-            const pos = positions[ex.ticker];
-            const sign = ex.side === 'BUY' ? 1 : -1;
-            pos.netQty += ex.quantity * sign;
-            pos.totalCost += ex.quantity * ex.execYield * sign;
+            positionsByTicker[ex.ticker].push(ex);
         });
 
-        return Object.values(positions).map(pos => {
-            const marketInstrument = mockBondData.find(b => b.ticker === pos.ticker);
-            const wap = pos.netQty !== 0 ? Math.abs(pos.totalCost / pos.netQty) : 0;
-            const midMarketYield = (marketInstrument.bidYTM + marketInstrument.askYTM) / 2;
-            const yieldDiff = pos.netQty > 0 ? (wap - midMarketYield) : (midMarketYield - wap);
-            const mtmPL = (yieldDiff / 100) * Math.abs(pos.netQty) * marketInstrument.modDuration;
-            return { ...pos, wap, mtmPL };
-        });
+        const finalPositions = [];
+        for (const ticker in positionsByTicker) {
+            let buys = positionsByTicker[ticker].filter(e => e.side === 'BUY').map(b => ({ ...b })); // Deep copy
+            let sells = positionsByTicker[ticker].filter(e => e.side === 'SELL').map(s => ({ ...s })); // Deep copy
+
+            for (const sell of sells) {
+                let sellQty = sell.quantity;
+                while (sellQty > 0 && buys.length > 0) {
+                    const buyLot = (method === 'FIFO') ? buys[0] : buys[buys.length - 1];
+                    const matchedQty = Math.min(sellQty, buyLot.quantity);
+                    
+                    sellQty -= matchedQty;
+                    buyLot.quantity -= matchedQty;
+
+                    if (buyLot.quantity === 0) {
+                        (method === 'FIFO') ? buys.shift() : buys.pop();
+                    }
+                }
+            }
+            
+            let netQty = 0;
+            let totalCost = 0;
+            buys.forEach(buy => {
+                netQty += buy.quantity;
+                totalCost += buy.quantity * buy.execYield;
+            });
+
+            if (netQty > 0) {
+                const marketInstrument = mockBondData.find(b => b.ticker === ticker);
+                const wap = totalCost / netQty;
+                const midMarketYield = (marketInstrument.bidYTM + marketInstrument.askYTM) / 2;
+                const yieldDiff = wap - midMarketYield;
+                const mtmPL = (yieldDiff / 100) * netQty * marketInstrument.modDuration;
+                finalPositions.push({ ticker, netQty, wap, mtmPL });
+            }
+        }
+        return finalPositions;
     }
 
-    function selectInstrument(userId, ticker) {
-        users[userId].data.selectedTicker = ticker;
-        document.getElementById(`ticker-display-${userId}`).textContent = ticker;
-        renderMarketWatch(userId);
+    function selectInstrument(ticker) {
+        users[activeUserId].data.selectedTicker = ticker;
+        renderAll();
     }
     
-    function setOrderType(userId, type) {
-        document.getElementById(`order-type-${userId}`).value = type;
-        const buyBtn = document.querySelector(`#order-form-${userId} .btn-buy`);
-        const sellBtn = document.querySelector(`#order-form-${userId} .btn-sell`);
-        buyBtn.style.opacity = type === 'BUY' ? 1 : 0.6;
-        sellBtn.style.opacity = type === 'SELL' ? 1 : 0.6;
+    function setOrderSide(side) {
+        document.getElementById('order-side').value = side;
+        const buyBtn = document.querySelector('.btn-buy');
+        const sellBtn = document.querySelector('.btn-sell');
+        buyBtn.style.opacity = side === 'BUY' ? 1 : 0.6;
+        sellBtn.style.opacity = side === 'SELL' ? 1 : 0.6;
+    }
+    
+    function handleToggle(isLIFO) {
+        users[activeUserId].data.accountingMethod = isLIFO ? 'LIFO' : 'FIFO';
+        renderNetPositions();
     }
 
-    function showTab(userId, tabName) {
-        document.querySelectorAll(`#dashboard-${userId} .trade-content`).forEach(tc => tc.classList.remove('active'));
-        document.querySelectorAll(`#dashboard-${userId} .tab-btn`).forEach(tb => tb.classList.remove('active'));
-        document.getElementById(`${tabName}-${userId}`).classList.add('active');
-        document.querySelector(`#dashboard-${userId} .tab-btn[onclick*="${tabName}"]`).classList.add('active');
+    function showTab(tabName) {
+        document.querySelectorAll('.trade-content').forEach(tc => tc.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(tb => tb.classList.remove('active'));
+        document.getElementById(tabName).classList.add('active');
+        document.querySelector(`.tab-btn[onclick*="${tabName}"]`).classList.add('active');
     }
     
-    function cancelOrder(userId, orderId) {
-        users[userId].data.openOrders = users[userId].data.openOrders.filter(o => o.id !== orderId);
-        renderTradeManagement(userId);
-    }
-    
-    function handleToggle(userId, isLIFO) {
-        const method = isLIFO ? 'LIFO' : 'FIFO';
-        alert(`User ${userId.slice(-1)}: Accounting method changed to ${method}. P/L would be recalculated based on this method in a full system.`);
-        // In this simulation, WAP calculation is used for simplicity, but this hook is ready for a backend implementation.
+    function cancelOrder(orderId) {
+        const userData = users[activeUserId].data;
+        userData.openOrders = userData.openOrders.filter(o => o.id !== orderId);
+        renderTradeManagement();
     }
 
-    function handleOrderSubmit(userId, event) {
+    function handleOrderSubmit(event) {
         event.preventDefault();
-        const userData = users[userId].data;
-        const opponentData = users[users[userId].opponent].data;
+        const userData = users[activeUserId].data;
+        const opponentData = users[users[activeUserId].opponent].data;
 
         if (!userData.selectedTicker) {
-            alert(`User ${userId.slice(-1)}: Please select an instrument.`);
+            alert(`Please select an instrument.`);
             return;
         }
         const newOrder = {
             id: Date.now(),
             ticker: userData.selectedTicker,
-            side: document.getElementById(`order-type-${userId}`).value,
-            quantity: parseInt(document.getElementById(`quantity-${userId}`).value) || 0,
-            stopLoss: document.getElementById(`stop-loss-${userId}`).value,
-            // Capture conditional order details
+            side: document.getElementById('order-side').value,
+            quantity: parseInt(document.getElementById('quantity').value) || 0,
         };
         if (newOrder.quantity <= 0) {
-            alert(`User ${userId.slice(-1)}: Please enter a valid quantity.`);
+            alert(`Please enter a valid quantity.`);
             return;
         }
 
@@ -404,9 +432,10 @@
             const tradeQty = Math.min(newOrder.quantity, matchingOrder.quantity);
             const marketInstrument = mockBondData.find(b => b.ticker === newOrder.ticker);
             const execYield = (marketInstrument.bidYTM + marketInstrument.askYTM) / 2;
+            const execPrice = (marketInstrument.bidPrice + marketInstrument.askPrice) / 2;
             const timestamp = new Date().toLocaleTimeString();
 
-            const executionRecord = { id: Date.now(), ticker: newOrder.ticker, quantity: tradeQty, execYield, timestamp };
+            const executionRecord = { id: Date.now(), ticker: newOrder.ticker, quantity: tradeQty, execYield, execPrice, timestamp };
             userData.executions.push({ ...executionRecord, side: newOrder.side });
             opponentData.executions.push({ ...executionRecord, side: matchingOrder.side });
 
@@ -422,33 +451,42 @@
             alert(`TRADE EXECUTED! ${tradeQty.toLocaleString()} of ${newOrder.ticker} matched.`);
         } else {
             userData.openOrders.unshift(newOrder);
-            alert(`User ${userId.slice(-1)}: Order for ${newOrder.quantity} of ${newOrder.ticker} submitted.`);
+            alert(`Order for ${newOrder.quantity} of ${newOrder.ticker} submitted.`);
         }
 
-        document.getElementById(`order-form-${userId}`).reset();
+        document.getElementById('order-form').reset();
         userData.selectedTicker = null;
-        document.getElementById(`ticker-display-${userId}`).textContent = 'Select Instrument';
         renderAll();
     }
 
     // --- EVENT LISTENERS & INITIALIZATION ---
-    document.getElementById('order-form-user1').addEventListener('submit', (e) => handleOrderSubmit('user1', e));
-    document.getElementById('order-form-user2').addEventListener('submit', (e) => handleOrderSubmit('user2', e));
+    document.getElementById('order-form').addEventListener('submit', handleOrderSubmit);
     
     setInterval(() => {
         mockBondData.forEach(bond => {
-            const change = (Math.random() - 0.5) * 0.005;
+            const change = (Math.random() - 0.5) * 0.01;
             bond.bidYTM += change;
             bond.askYTM += change;
+            bond.bidPrice -= change * 5; // Price moves opposite to yield
+            bond.askPrice -= change * 5;
             bond.currentYield += change / 2;
         });
         renderAll();
     }, 2500);
 
     document.addEventListener('DOMContentLoaded', () => {
+        mockBondData.forEach(bond => {
+            const tickerYear = parseInt(bond.ticker.match(/\d{4}$/));
+            if (tickerYear) {
+                const maturityDate = new Date(tickerYear, 0, 1);
+                const today = new Date();
+                const diffTime = Math.abs(maturityDate - today);
+                bond.daysToMat = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+            } else if (bond.ticker.includes('10Y')) {
+                 bond.daysToMat = 3650;
+            }
+        });
         renderAll();
-        setOrderType('user1', 'BUY');
-        setOrderType('user2', 'BUY');
     });
 </script>
 </body>
