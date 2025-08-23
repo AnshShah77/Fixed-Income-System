@@ -206,7 +206,7 @@
                     <label for="quantity">Quantity</label>
                     <input type="number" id="quantity" placeholder="e.g., 100000">
                 </div>
-                <button type="submit" class="btn" style="background-color: var(--accent-color); color:white; width:100%; margin-top: 16px;">Place Order</button>
+                <button type="submit" class="btn" style="background-color: var(--accent-color); color:white; width:100%; margin-top: 16px;">Execute Order</button>
             </form>
         </div>
     </div>
@@ -247,6 +247,10 @@
         { ticker: 'DE10Y-BUND', bidPrice: 101.10, askPrice: 101.15, bidYTM: 2.65, askYTM: 2.64, currentYield: 2.55, modDuration: 9.1, chars: "German Govt, 2.50% Coupon" },
         { ticker: 'JPM-CORP-A', bidPrice: 98.50, askPrice: 98.60, bidYTM: 5.80, askYTM: 5.75, currentYield: 5.50, modDuration: 4.5, chars: "JPMorgan Chase, 5.50% Coupon" },
         { ticker: 'AAPL-2045', bidPrice: 102.00, askPrice: 102.25, bidYTM: 5.15, askYTM: 5.12, currentYield: 4.90, modDuration: 15.2, chars: "Apple Inc, 5.00% Coupon" },
+        { ticker: 'UK-GILT-30Y', bidPrice: 105.50, askPrice: 105.65, bidYTM: 4.88, askYTM: 4.86, currentYield: 4.75, modDuration: 22.5, chars: "UK Treasury, 4.75% Coupon" },
+        { ticker: 'MSFT-2050', bidPrice: 95.20, askPrice: 95.35, bidYTM: 5.95, askYTM: 5.92, currentYield: 5.80, modDuration: 18.1, chars: "Microsoft Corp, 5.85% Coupon" },
+        { ticker: 'JP10Y-JGB', bidPrice: 99.98, askPrice: 100.00, bidYTM: 0.95, askYTM: 0.94, currentYield: 0.90, modDuration: 9.5, chars: "Japanese Govt, 0.90% Coupon" },
+        { ticker: 'FORD-HY-2035', bidPrice: 89.75, askPrice: 90.00, bidYTM: 8.50, askYTM: 8.45, currentYield: 8.25, modDuration: 7.2, chars: "Ford Motor Credit, 8.00% Coupon" },
     ];
 
     let user1Data = { openOrders: [], executions: [], selectedTicker: null, accountingMethod: 'FIFO' };
@@ -484,6 +488,8 @@
                 bond.daysToMat = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
             } else if (bond.ticker.includes('10Y')) {
                  bond.daysToMat = 3650;
+            } else if (bond.ticker.includes('30Y')) {
+                 bond.daysToMat = 10950;
             }
         });
         renderAll();
